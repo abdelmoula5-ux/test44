@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizForge — Sondages & Quiz en ligne</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink: #1a1a2e;
+      --ink-muted: #4a4a6a;
+      --surface: #fafaf8;
+      --surface2: #f0efe8;
+      --accent: #5b4fcf;
+      --accent-light: #ede9ff;
+      --accent2: #e84393;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(26,26,46,0.12);
+      --radius: 14px;
+      --shadow: 0 2px 16px rgba(91,79,207,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 64px;
+      border-bottom: 1px solid var(--border);
+      background: #fff; position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--accent); }
+    .logo span { color: var(--accent2); }
+    .nav-tabs { display: flex; gap: 4px; }
+    .nav-tab {
+      padding: 6px 16px; border-radius: 8px; cursor: pointer;
+      font-size: .875rem; font-weight: 500; color: var(--ink-muted);
+      border: none; background: transparent; transition: all .15s;
+    }
+    .nav-tab:hover { background: var(--accent-light); color: var(--accent); }
+    .nav-tab.active { background: var(--accent); color: #fff; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      padding: 8px 18px; border-radius: 10px; font-size: .875rem;
+      font-weight: 500; cursor: pointer; border: none; transition: all .15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #4a3db8; transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink-muted); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Pages ── */
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Dashboard ── */
+    .dashboard { padding: 2rem; max-width: 1100px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #5b4fcf 0%, #9b59b6 60%, #e84393 100%);
+      border-radius: 20px; padding: 3rem; color: #fff; margin-bottom: 2rem;
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ''; position: absolute; right: -60px; top: -60px;
+      width: 280px; height: 280px; border-radius: 50%;
+      background: rgba(255,255,255,0.08); pointer-events: none;
+    }
+    .hero h1 { font-family: 'DM Serif Display', serif; font-size: 2.2rem; margin-bottom: .5rem; }
+    .hero p { opacity: .85; max-width: 520px; line-height: 1.6; }
+    .hero-actions { margin-top: 1.5rem; display: flex; gap: 12px; }
+    .btn-white { background: #fff; color: var(--accent); font-weight: 600; padding: 10px 22px; border-radius: 10px; cursor: pointer; border: none; transition: all .15s; }
+    .btn-white:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+    .btn-ghost-white { background: rgba(255,255,255,0.15); color: #fff; border: 1.5px solid rgba(255,255,255,0.3); padding: 10px 22px; border-radius: 10px; cursor: pointer; border: none; transition: all .15s; }
+    .btn-ghost-white:hover { background: rgba(255,255,255,0.25); }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 2rem; }
+    .stat-card {
+      background: #fff; border-radius: var(--radius); padding: 1.25rem 1.5rem;
+      border: 1px solid var(--border); display: flex; align-items: center; gap: 1rem;
+    }
+    .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+    .stat-card h3 { font-size: 1.5rem; font-weight: 600; }
+    .stat-card p { font-size: .8rem; color: var(--ink-muted); }
+
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .section-header h2 { font-family: 'DM Serif Display', serif; font-size: 1.3rem; }
+
+    .quiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .quiz-card {
+      background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
+      overflow: hidden; transition: all .2s; cursor: pointer;
+    }
+    .quiz-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--accent); }
+    .quiz-card-header { padding: 1.25rem 1.25rem .75rem; }
+    .quiz-card-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+      margin-bottom: .75rem;
+    }
+    .badge-quiz { background: var(--accent-light); color: var(--accent); }
+    .badge-survey { background: #fef3c7; color: #92400e; }
+    .badge-poll { background: #dcfce7; color: #166534; }
+    .quiz-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .4rem; }
+    .quiz-card p { font-size: .8rem; color: var(--ink-muted); line-height: 1.5; }
+    .quiz-card-footer {
+      padding: .75rem 1.25rem; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: .8rem; color: var(--ink-muted);
+    }
+    .quiz-status { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .dot-green { background: var(--success); }
+    .dot-orange { background: var(--warning); }
+    .dot-gray { background: #d1d5db; }
+    .card-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; transition: all .12s;
+    }
+    .icon-btn:hover { background: var(--accent-light); border-color: var(--accent); }
+
+    /* ── Builder ── */
+    .builder { display: grid; grid-template-columns: 260px 1fr 280px; height: calc(100vh - 64px); }
+    .builder-sidebar {
+      border-right: 1px solid var(--border); background: #fff;
+      padding: 1.5rem 1rem; overflow-y: auto;
+    }
+    .builder-sidebar h3 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-muted); margin-bottom: 1rem; }
+    .question-type-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; cursor: pointer;
+      border: 1.5px dashed var(--border); background: transparent;
+      width: 100%; text-align: left; margin-bottom: 8px;
+      font-size: .875rem; color: var(--ink-muted); transition: all .15s;
+    }
+    .question-type-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); border-style: solid; }
+    .type-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--accent-light); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+
+    .builder-canvas { overflow-y: auto; padding: 2rem; background: var(--surface2); }
+    .canvas-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .canvas-top input {
+      font-family: 'DM Serif Display', serif; font-size: 1.5rem;
+      border: none; background: transparent; color: var(--ink); outline: none; flex: 1;
+    }
+    .canvas-top input::placeholder { color: var(--ink-muted); }
+    .question-item {
+      background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
+      margin-bottom: 16px; overflow: hidden; transition: all .15s; position: relative;
+    }
+    .question-item:hover { border-color: var(--accent); }
+    .question-item.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+    .question-item-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+    }
+    .q-num { width: 26px; height: 26px; border-radius: 6px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 600; flex-shrink: 0; }
+    .q-type-badge { font-size: .72rem; background: var(--accent-light); color: var(--accent); padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+    .q-actions { margin-left: auto; display: flex; gap: 4px; }
+    .question-item-body { padding: 1.25rem; }
+    .q-input {
+      width: 100%; border: none; outline: none; font-size: .95rem; font-weight: 500;
+      color: var(--ink); background: transparent; margin-bottom: 1rem;
+    }
+    .option-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .option-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+    .option-check { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--border); flex-shrink: 0; }
+    .option-input {
+      flex: 1; border: none; border-bottom: 1px solid var(--border); outline: none;
+      padding: 4px 0; font-size: .875rem; color: var(--ink); background: transparent;
+    }
+    .option-input:focus { border-bottom-color: var(--accent); }
+    .add-option-btn {
+      font-size: .8rem; color: var(--accent); cursor: pointer; border: none;
+      background: transparent; padding: 4px 0; display: flex; align-items: center; gap: 4px;
+    }
+    .scale-preview { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .scale-btn { width: 36px; height: 36px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; cursor: pointer; font-size: .875rem; transition: all .12s; }
+    .scale-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .empty-canvas {
+      text-align: center; padding: 4rem 2rem; color: var(--ink-muted);
+    }
+    .empty-canvas .big-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-canvas h3 { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--ink); margin-bottom: .5rem; }
+
+    .builder-settings { border-left: 1px solid var(--border); background: #fff; padding: 1.5rem; overflow-y: auto; }
+    .settings-section { margin-bottom: 2rem; }
+    .settings-section h3 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-muted); margin-bottom: 1rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { font-size: .8rem; font-weight: 500; color: var(--ink-muted); display: block; margin-bottom: 4px; }
+    .form-input {
+      width: 100%; padding: 8px 12px; border-radius: 8px;
+      border: 1.5px solid var(--border); font-size: .875rem; outline: none;
+      background: var(--surface); color: var(--ink); transition: border-color .15s;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+    .toggle-label { font-size: .875rem; color: var(--ink); }
+    .toggle {
+      width: 40px; height: 22px; border-radius: 11px; background: var(--border);
+      position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0;
+    }
+    .toggle.on { background: var(--accent); }
+    .toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; border-radius: 50%; background: #fff;
+      transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .toggle.on::after { transform: translateX(18px); }
+
+    /* ── Preview ── */
+    .preview-wrapper { padding: 2rem; max-width: 680px; margin: 0 auto; }
+    .preview-card {
+      background: #fff; border-radius: 20px; border: 1px solid var(--border);
+      overflow: hidden; box-shadow: var(--shadow);
+    }
+    .preview-header {
+      background: linear-gradient(135deg, var(--accent) 0%, #9b59b6 100%);
+      padding: 2rem; color: #fff;
+    }
+    .preview-header h2 { font-family: 'DM Serif Display', serif; font-size: 1.6rem; margin-bottom: .4rem; }
+    .preview-header p { opacity: .85; font-size: .9rem; }
+    .preview-progress { height: 4px; background: rgba(255,255,255,0.3); margin-top: 1rem; border-radius: 2px; }
+    .preview-progress-bar { height: 100%; background: #fff; border-radius: 2px; transition: width .3s; }
+    .preview-body { padding: 2rem; }
+    .preview-question { display: none; }
+    .preview-question.active { display: block; animation: fadeIn .2s ease; }
+    .preview-q-label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: .75rem; }
+    .preview-q-text { font-size: 1.1rem; font-weight: 500; margin-bottom: 1.5rem; line-height: 1.5; }
+    .preview-option {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--border);
+      margin-bottom: 8px; cursor: pointer; transition: all .12s;
+    }
+    .preview-option:hover { border-color: var(--accent); background: var(--accent-light); }
+    .preview-option.selected { border-color: var(--accent); background: var(--accent-light); }
+    .preview-option-radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; transition: all .12s; }
+    .preview-option.selected .preview-option-radio { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px #fff; }
+    .preview-textarea {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      resize: vertical; font-family: inherit; font-size: .9rem; outline: none; color: var(--ink);
+      min-height: 100px; transition: border-color .15s;
+    }
+    .preview-textarea:focus { border-color: var(--accent); }
+    .preview-scale { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preview-scale-btn {
+      width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: transparent; cursor: pointer; font-size: .9rem; font-weight: 500;
+      transition: all .15s; color: var(--ink);
+    }
+    .preview-scale-btn:hover, .preview-scale-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .preview-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 2rem; border-top: 1px solid var(--border);
+    }
+    .preview-nav-info { font-size: .85rem; color: var(--ink-muted); }
+
+    /* ── Results ── */
+    .results-page { padding: 2rem; max-width: 900px; margin: 0 auto; }
+    .results-header { margin-bottom: 2rem; }
+    .results-header h2 { font-family: 'DM Serif Display', serif; font-size: 1.8rem; margin-bottom: .4rem; }
+    .results-header p { color: var(--ink-muted); }
+    .results-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 2rem; }
+    .result-stat {
+      background: #fff; border-radius: var(--radius); padding: 1.5rem; border: 1px solid var(--border);
+      text-align: center;
+    }
+    .result-stat .big { font-family: 'DM Serif Display', serif; font-size: 2.5rem; color: var(--accent); }
+    .result-stat p { font-size: .85rem; color: var(--ink-muted); margin-top: .25rem; }
+    .chart-card {
+      background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
+      padding: 1.5rem; margin-bottom: 16px;
+    }
+    .chart-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; }
+    .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .bar-label { font-size: .85rem; min-width: 120px; color: var(--ink-muted); }
+    .bar-track { flex: 1; height: 28px; background: var(--surface2); border-radius: 6px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 10px; font-size: .8rem; font-weight: 500; color: #fff; transition: width 1s cubic-bezier(.4,0,.2,1); }
+    .bar-pct { font-size: .85rem; font-weight: 600; min-width: 40px; text-align: right; }
+
+    /* ── Share modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      animation: fadeIn .15s;
+    }
+    .modal {
+      background: #fff; border-radius: 20px; padding: 2rem; width: 480px; max-width: 95vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: .4rem; }
+    .modal p { color: var(--ink-muted); font-size: .875rem; margin-bottom: 1.5rem; }
+    .share-link-row { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+    .share-link-input { flex: 1; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--border); font-size: .875rem; outline: none; color: var(--ink-muted); background: var(--surface2); }
+    .share-channels { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.5rem; }
+    .share-channel { padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); text-align: center; cursor: pointer; transition: all .12s; }
+    .share-channel:hover { border-color: var(--accent); background: var(--accent-light); }
+    .share-channel-icon { font-size: 1.5rem; margin-bottom: 4px; }
+    .share-channel-label { font-size: .75rem; color: var(--ink-muted); font-weight: 500; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* ── Notifications ── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 300;
+      background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px;
+      font-size: .875rem; box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      animation: slideUp .2s ease; display: flex; align-items: center; gap: 8px;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: repeat(2,1fr); }
+      .builder { grid-template-columns: 1fr; }
+      .builder-sidebar, .builder-settings { display: none; }
+      .results-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Quiz<span>Forge</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard')">📊 Tableau de bord</button>
+    <button class="nav-tab" onclick="showPage('builder')">✏️ Créateur</button>
+    <button class="nav-tab" onclick="showPage('preview')">👁 Aperçu</button>
+    <button class="nav-tab" onclick="showPage('results')">📈 Résultats</button>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-outline" onclick="openShare()">🔗 Partager</button>
+    <button class="btn btn-primary" onclick="showPage('builder')">+ Nouveau quiz</button>
+  </div>
+</nav>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="dashboard">
+    <div class="hero">
+      <h1>Bienvenue sur QuizForge ✨</h1>
+      <p>Créez des sondages et quiz engageants en quelques minutes. Analysez les réponses en temps réel.</p>
+      <div class="hero-actions">
+        <button class="btn-white" onclick="showPage('builder')">Créer un quiz</button>
+        <button class="btn-ghost-white" onclick="showPage('results')">Voir les résultats</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#ede9ff">📝</div>
+        <div><h3>12</h3><p>Quiz créés</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#dcfce7">✅</div>
+        <div><h3>847</h3><p>Réponses collectées</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7">📤</div>
+        <div><h3>5</h3><p>Quiz actifs</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fce7f3">⏱</div>
+        <div><h3>2m14s</h3><p>Durée moyenne</p></div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>Mes quiz récents</h2>
+      <button class="btn btn-outline" onclick="showPage('builder')">+ Nouveau</button>
+    </div>
+    <div class="quiz-grid" id="quiz-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════ BUILDER ══════════ -->
+<div id="page-builder" class="page">
+  <div class="builder">
+    <div class="builder-sidebar">
+      <h3>Types de questions</h3>
+      <button class="question-type-btn" onclick="addQuestion('single')">
+        <div class="type-icon">🔘</div>
+        <div><div style="font-weight:500;font-size:.875rem;color:var(--ink)">Choix unique</div><div style="font-size:.75rem">Une seule réponse</div></div>
+      </button>
+      <button class="question-type-btn" onclick="addQuestion('multiple')">
+        <div class="type-icon">☑️</div>
+        <div><div style="font-weight:500;font-size:.875rem;color:var(--ink)">Choix multiple</div><div style="font-size:.75rem">Plusieurs réponses</div></div>
+      </button>
+      <button class="question-type-btn" onclick="addQuestion('text')">
+        <div class="type-icon">✏️</div>
+        <div><div style="font-weight:500;font-size:.875rem;color:var(--ink)">Texte libre</div><div style="font-size:.75rem">Réponse ouverte</div></div>
+      </button>
+      <button class="question-type-btn" onclick="addQuestion('scale')">
+        <div class="type-icon">⭐</div>
+        <div><div style="font-weight:500;font-size:.875rem;color:var(--ink)">Échelle de notation</div><div style="font-size:.75rem">1 à 5 ou 1 à 10</div></div>
+      </button>
+      <button class="question-type-btn" onclick="addQuestion('yesno')">
+        <div class="type-icon">👍</div>
+        <div><div style="font-weight:500;font-size:.875rem;color:var(--ink)">Oui / Non</div><div style="font-size:.75rem">Réponse binaire</div></div>
+      </button>
+      <button class="question-type-btn" onclick="addQuestion('nps')">
+        <div class="type-icon">📊</div>
+        <div><div style="font-weight:500;font-size:.875rem;color:var(--ink)">Score NPS</div><div style="font-size:.75rem">0 à 10</div></div>
+      </button>
+    </div>
+
+    <div class="builder-canvas">
+      <div class="canvas-top">
+        <input type="text" id="quiz-title" placeholder="Titre de votre quiz..." value="Satisfaction client — Décembre 2024"/>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline" onclick="showPage('preview')">👁 Aperçu</button>
+          <button class="btn btn-primary" onclick="publishQuiz()">🚀 Publier</button>
+        </div>
+      </div>
+      <div id="questions-list"></div>
+      <div class="empty-canvas" id="empty-msg" style="display:none">
+        <div class="big-icon">📋</div>
+        <h3>Ajoutez votre première question</h3>
+        <p>Choisissez un type de question dans le panneau de gauche pour commencer.</p>
+      </div>
+    </div>
+
+    <div class="builder-settings">
+      <div class="settings-section">
+        <h3>Paramètres</h3>
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select class="form-input">
+            <option>Satisfaction client</option>
+            <option>Quiz éducatif</option>
+            <option>Sondage RH</option>
+            <option>Feedback produit</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Langue</label>
+          <select class="form-input">
+            <option>Français</option>
+            <option>English</option>
+            <option>العربية</option>
+            <option>Español</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date d'expiration</label>
+          <input type="date" class="form-input" value="2025-01-31"/>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>Options</h3>
+        <div class="toggle-row">
+          <span class="toggle-label">Questions requises</span>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Barre de progression</span>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Afficher les résultats</span>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Limite de réponses</span>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Anonymat garanti</span>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>Score & Correction</h3>
+        <div class="toggle-row">
+          <span class="toggle-label">Mode quiz (score)</span>
+          <div class="toggle" id="score-toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Afficher bonnes réponses</span>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PREVIEW ══════════ -->
+<div id="page-preview" class="page">
+  <div style="padding:1rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:#fff">
+    <button class="btn btn-outline" onclick="showPage('builder')">← Retour</button>
+    <span style="font-size:.85rem;color:var(--ink-muted)">Aperçu en direct — Les réponses ne sont pas sauvegardées</span>
+    <button class="btn btn-primary" style="margin-left:auto" onclick="openShare()">🔗 Partager ce quiz</button>
+  </div>
+  <div class="preview-wrapper">
+    <div class="preview-card">
+      <div class="preview-header">
+        <h2 id="preview-title">Satisfaction client — Décembre 2024</h2>
+        <p>Merci de prendre quelques minutes pour répondre à ce sondage.</p>
+        <div class="preview-progress">
+          <div class="preview-progress-bar" id="progress-bar" style="width:20%"></div>
+        </div>
+      </div>
+      <div class="preview-body" id="preview-body"></div>
+      <div class="preview-nav">
+        <div class="preview-nav-info" id="nav-info">Question 1 sur 5</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline" id="prev-btn" onclick="prevQuestion()">← Précédent</button>
+          <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">Suivant →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ RESULTS ══════════ -->
+<div id="page-results" class="page">
+  <div class="results-page">
+    <div class="results-header">
+      <h2>Résultats — Satisfaction client</h2>
+      <p>847 réponses collectées · Dernière mise à jour il y a 2 minutes</p>
+    </div>
+    <div class="results-grid">
+      <div class="result-stat"><div class="big">847</div><p>Réponses totales</p></div>
+      <div class="result-stat"><div class="big">78%</div><p>Taux de complétion</p></div>
+      <div class="result-stat"><div class="big">4.2⭐</div><p>Score moyen</p></div>
+    </div>
+
+    <div class="chart-card">
+      <h3>Comment avez-vous entendu parler de nous ?</h3>
+      <div id="chart-1"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Recommanderiez-vous notre service ?</h3>
+      <div id="chart-2"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Niveau de satisfaction général</h3>
+      <div id="chart-3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SHARE MODAL ══════════ -->
+<div class="modal-overlay" id="share-modal" style="display:none" onclick="if(event.target===this)closeShare()">
+  <div class="modal">
+    <h3>🔗 Partager ce quiz</h3>
+    <p>Copiez le lien ou choisissez un canal de partage</p>
+    <div class="share-link-row">
+      <input class="share-link-input" value="https://quizforge.azurestaticapps.net/q/s4t7x9" readonly id="share-link"/>
+      <button class="btn btn-primary" onclick="copyLink()">Copier</button>
+    </div>
+    <div class="share-channels">
+      <div class="share-channel" onclick="showToast('Email — bientôt disponible')">
+        <div class="share-channel-icon">📧</div>
+        <div class="share-channel-label">Email</div>
+      </div>
+      <div class="share-channel" onclick="showToast('WhatsApp — bientôt disponible')">
+        <div class="share-channel-icon">💬</div>
+        <div class="share-channel-label">WhatsApp</div>
+      </div>
+      <div class="share-channel" onclick="showToast('QR Code copié !')">
+        <div class="share-channel-icon">📱</div>
+        <div class="share-channel-label">QR Code</div>
+      </div>
+      <div class="share-channel" onclick="showToast('Lien Teams copié !')">
+        <div class="share-channel-icon">💼</div>
+        <div class="share-channel-label">Teams</div>
+      </div>
+      <div class="share-channel" onclick="showToast('Widget iframe copié !')">
+        <div class="share-channel-icon">🖼</div>
+        <div class="share-channel-label">Intégrer</div>
+      </div>
+      <div class="share-channel" onclick="showToast('API webhook créé !')">
+        <div class="share-channel-icon">🔧</div>
+        <div class="share-channel-label">Webhook</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeShare()">Fermer</button>
+      <button class="btn btn-primary" onclick="copyLink()">📋 Copier le lien</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ State ══
+let questions = [];
+let currentQ = 0;
+const colors = ['#5b4fcf','#9b59b6','#e84393','#f59e0b','#22c55e','#3b82f6'];
+
+const sampleQuizzes = [
+  { title:'Satisfaction client — Décembre 2024', type:'survey', status:'active', responses:847, date:'Il y a 2 min' },
+  { title:'Quiz culture générale 2024', type:'quiz', status:'active', responses:234, date:'Il y a 1 h' },
+  { title:'Feedback onboarding équipe', type:'survey', status:'draft', responses:0, date:'Il y a 3 h' },
+  { title:'Sondage télétravail 2025', type:'poll', status:'active', responses:129, date:'Il y a 1 j' },
+  { title:'Quiz recrutement développeur', type:'quiz', status:'closed', responses:56, date:'Il y a 3 j' },
+  { title:'Évaluation formation Azure', type:'quiz', status:'active', responses:43, date:'Il y a 5 j' },
+];
+
+// ══ Pages ══
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    const pages = ['dashboard','builder','preview','results'];
+    t.classList.toggle('active', pages[i] === id);
+  });
+  if (id === 'preview') renderPreview();
+  if (id === 'results') renderCharts();
+  if (id === 'dashboard') renderDashboard();
+}
+
+// ══ Dashboard ══
+function renderDashboard() {
+  const grid = document.getElementById('quiz-grid');
+  grid.innerHTML = sampleQuizzes.map((q,i) => `
+    <div class="quiz-card" onclick="showPage('results')">
+      <div class="quiz-card-header">
+        <span class="quiz-card-badge badge-${q.type}">${q.type === 'quiz' ? '🎯 Quiz' : q.type === 'survey' ? '📋 Sondage' : '📊 Sondage rapide'}</span>
+        <h3>${q.title}</h3>
+        <p>${q.responses} réponses collectées</p>
+      </div>
+      <div class="quiz-card-footer">
+        <span class="quiz-status">
+          <span class="dot ${q.status==='active'?'dot-green':q.status==='draft'?'dot-orange':'dot-gray'}"></span>
+          ${q.status==='active'?'Actif':q.status==='draft'?'Brouillon':'Terminé'}
+          &nbsp;·&nbsp; ${q.date}
+        </span>
+        <div class="card-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn" onclick="showPage('builder')">✏️</button>
+          <button class="icon-btn" onclick="openShare()">🔗</button>
+          <button class="icon-btn" onclick="showToast('Quiz supprimé')">🗑</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══ Builder ══
+const typeLabels = { single:'Choix unique', multiple:'Choix multiple', text:'Texte libre', scale:'Échelle', yesno:'Oui / Non', nps:'Score NPS' };
+
+function addQuestion(type) {
+  const q = { id: Date.now(), type, text: '', options: ['Option A','Option B','Option C'], required: true };
+  questions.push(q);
+  renderBuilder();
+  document.getElementById('empty-msg').style.display = 'none';
+}
+
+function renderBuilder() {
+  const list = document.getElementById('questions-list');
+  if (questions.length === 0) {
+    list.innerHTML = '';
+    document.getElementById('empty-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('empty-msg').style.display = 'none';
+  list.innerHTML = questions.map((q,i) => `
+    <div class="question-item" id="qitem-${q.id}" onclick="selectQ(${q.id})">
+      <div class="question-item-header">
+        <div class="q-num">${i+1}</div>
+        <span style="font-size:.875rem;font-weight:500">${typeLabels[q.type]}</span>
+        <span class="q-type-badge">${q.required ? '* Requis' : 'Optionnel'}</span>
+        <div class="q-actions">
+          <button class="icon-btn" onclick="event.stopPropagation();moveQ(${q.id},-1)" title="Monter">↑</button>
+          <button class="icon-btn" onclick="event.stopPropagation();moveQ(${q.id},1)" title="Descendre">↓</button>
+          <button class="icon-btn" onclick="event.stopPropagation();duplicateQ(${q.id})" title="Dupliquer">⧉</button>
+          <button class="icon-btn" onclick="event.stopPropagation();deleteQ(${q.id})" title="Supprimer">🗑</button>
+        </div>
+      </div>
+      <div class="question-item-body">
+        <input class="q-input" placeholder="Saisissez votre question..." value="${q.text}"
+          oninput="updateQText(${q.id},this.value)"/>
+        ${renderQOptions(q)}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderQOptions(q) {
+  if (q.type === 'text') return `<textarea style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px;font-size:.85rem;color:var(--ink-muted);background:var(--surface2);resize:none" rows="2" disabled placeholder="Le répondant saisira son texte ici..."></textarea>`;
+  if (q.type === 'scale') return `<div class="scale-preview">${[1,2,3,4,5].map(n=>`<button class="scale-btn">${n}</button>`).join('')}<span style="font-size:.8rem;color:var(--ink-muted);margin-left:4px">/ 5</span></div>`;
+  if (q.type === 'yesno') return `<div style="display:flex;gap:10px;margin-top:4px">${['👍 Oui','👎 Non'].map(o=>`<div style="padding:8px 20px;border-radius:8px;border:1.5px solid var(--border);font-size:.875rem;color:var(--ink-muted)">${o}</div>`).join('')}</div>`;
+  if (q.type === 'nps') return `<div style="display:flex;gap:4px;flex-wrap:wrap">${Array.from({length:11},(_,i)=>`<button class="scale-btn" style="width:32px;height:32px;font-size:.75rem">${i}</button>`).join('')}</div>`;
+  return q.options.map((o,oi) => `
+    <div class="option-row">
+      <div class="${q.type==='single'?'option-radio':'option-check'}"></div>
+      <input class="option-input" value="${o}" placeholder="Option ${oi+1}" oninput="updateOption(${q.id},${oi},this.value)"/>
+      <button class="icon-btn" style="flex-shrink:0" onclick="removeOption(${q.id},${oi})">✕</button>
+    </div>
+  `).join('') + `<button class="add-option-btn" onclick="addOption(${q.id})">+ Ajouter une option</button>`;
+}
+
+function selectQ(id) { document.querySelectorAll('.question-item').forEach(el => el.classList.remove('selected')); document.getElementById('qitem-'+id)?.classList.add('selected'); }
+function updateQText(id,v) { const q = questions.find(q=>q.id===id); if(q) q.text = v; }
+function updateOption(id,oi,v) { const q = questions.find(q=>q.id===id); if(q) q.options[oi] = v; }
+function addOption(id) { const q = questions.find(q=>q.id===id); if(q){ q.options.push('Nouvelle option'); renderBuilder(); } }
+function removeOption(id,oi) { const q = questions.find(q=>q.id===id); if(q && q.options.length>2){ q.options.splice(oi,1); renderBuilder(); } }
+function deleteQ(id) { questions = questions.filter(q=>q.id!==id); renderBuilder(); }
+function duplicateQ(id) { const q = questions.find(q=>q.id===id); if(q){ questions.push({...q, id:Date.now(), options:[...q.options]}); renderBuilder(); } }
+function moveQ(id,dir) { const i = questions.findIndex(q=>q.id===id); const ni=i+dir; if(ni<0||ni>=questions.length) return; [questions[i],questions[ni]]=[questions[ni],questions[i]]; renderBuilder(); }
+
+function publishQuiz() {
+  showToast('🚀 Quiz publié ! Lien copié dans le presse-papier.');
+  setTimeout(() => openShare(), 600);
+}
+
+// ══ Preview ══
+const previewData = [
+  { type:'single', text:'Comment avez-vous découvert notre service ?', options:['Réseaux sociaux','Bouche à oreille','Publicité en ligne','Presse / Blog','Autre'] },
+  { type:'scale', text:'Sur une échelle de 1 à 5, comment évaluez-vous votre satisfaction globale ?' },
+  { type:'multiple', text:'Quelles fonctionnalités utilisez-vous le plus ?', options:['Tableau de bord','Rapports automatiques','API / Intégrations','Application mobile','Support 24/7'] },
+  { type:'text', text:'Avez-vous des suggestions pour améliorer notre service ?' },
+  { type:'nps', text:'Recommanderiez-vous notre service à un ami ou collègue ?' },
+];
+let previewAnswers = {};
+
+function renderPreview() {
+  const body = document.getElementById('preview-body');
+  const data = questions.length > 0 ? questions : previewData;
+  document.getElementById('preview-title').textContent = document.getElementById('quiz-title')?.value || 'Satisfaction client — Décembre 2024';
+  body.innerHTML = data.map((q,i) => `
+    <div class="preview-question ${i===0?'active':''}" id="pq-${i}">
+      <div class="preview-q-label">Question ${i+1} sur ${data.length}</div>
+      <div class="preview-q-text">${q.text || 'Question sans titre'}</div>
+      ${renderPreviewOptions(q, i)}
+    </div>
+  `).join('');
+  updateNav();
+}
+
+function renderPreviewOptions(q, qi) {
+  if (q.type==='text') return `<textarea class="preview-textarea" placeholder="Votre réponse..." oninput="previewAnswers[${qi}]=this.value"></textarea>`;
+  if (q.type==='scale') return `<div class="preview-scale">${[1,2,3,4,5].map(n=>`<button class="preview-scale-btn" onclick="selectScale(${qi},${n},this)">${n}</button>`).join('')}</div>`;
+  if (q.type==='nps') return `<div class="preview-scale" style="flex-wrap:wrap">${Array.from({length:11},(_,n)=>`<button class="preview-scale-btn" onclick="selectScale(${qi},${n},this)">${n}</button>`).join('')}</div>`;
+  if (q.type==='yesno') return `<div style="display:flex;gap:12px">${['👍 Oui','👎 Non'].map(o=>`<div class="preview-option" onclick="selectOption(${qi},this)" style="flex:1;justify-content:center;font-size:1rem"><span>${o}</span></div>`).join('')}</div>`;
+  return (q.options||[]).map(o => `<div class="preview-option" onclick="selectOption(${qi},this)"><div class="preview-option-radio"></div><span>${o}</span></div>`).join('');
+}
+
+function selectOption(qi, el) {
+  el.closest('.preview-body').querySelectorAll(`#pq-${qi} .preview-option`).forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  previewAnswers[qi] = el.querySelector('span').textContent;
+}
+function selectScale(qi, val, btn) {
+  btn.closest('.preview-scale').querySelectorAll('button').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  previewAnswers[qi] = val;
+}
+
+function nextQuestion() {
+  const data = questions.length > 0 ? questions : previewData;
+  if (currentQ < data.length - 1) {
+    document.getElementById('pq-'+currentQ)?.classList.remove('active');
+    currentQ++;
+    document.getElementById('pq-'+currentQ)?.classList.add('active');
+    updateNav();
+  } else {
+    showCompletion();
+  }
+}
+function prevQuestion() {
+  if (currentQ > 0) {
+    document.getElementById('pq-'+currentQ)?.classList.remove('active');
+    currentQ--;
+    document.getElementById('pq-'+currentQ)?.classList.add('active');
+    updateNav();
+  }
+}
+function updateNav() {
+  const data = questions.length > 0 ? questions : previewData;
+  const pct = ((currentQ+1)/data.length*100);
+  document.getElementById('progress-bar').style.width = pct+'%';
+  document.getElementById('nav-info').textContent = `Question ${currentQ+1} sur ${data.length}`;
+  document.getElementById('prev-btn').style.display = currentQ === 0 ? 'none' : 'inline-flex';
+  document.getElementById('next-btn').textContent = currentQ === data.length-1 ? '✅ Terminer' : 'Suivant →';
+}
+function showCompletion() {
+  document.getElementById('preview-body').innerHTML = `
+    <div style="text-align:center;padding:2rem 1rem">
+      <div style="font-size:3rem;margin-bottom:1rem">🎉</div>
+      <h3 style="font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.5rem">Merci pour votre participation !</h3>
+      <p style="color:var(--ink-muted);margin-bottom:1.5rem">Vos réponses ont bien été enregistrées.</p>
+      <button class="btn btn-primary" onclick="currentQ=0;renderPreview()">Recommencer</button>
+    </div>`;
+  document.getElementById('progress-bar').style.width = '100%';
+  document.getElementById('nav-info').textContent = 'Formulaire complété';
+  document.getElementById('prev-btn').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+// ══ Results Charts ══
+function renderCharts() {
+  const charts = [
+    { id:'chart-1', data:[{l:'Réseaux sociaux',v:38},{l:'Bouche à oreille',v:27},{l:'Publicité en ligne',v:19},{l:'Presse / Blog',v:10},{l:'Autre',v:6}] },
+    { id:'chart-2', data:[{l:'Certainement',v:45},{l:'Probablement',v:33},{l:'Peut-être',v:14},{l:'Non',v:8}] },
+    { id:'chart-3', data:[{l:'⭐⭐⭐⭐⭐ Excellent',v:41},{l:'⭐⭐⭐⭐ Bien',v:35},{l:'⭐⭐⭐ Moyen',v:15},{l:'⭐⭐ Passable',v:6},{l:'⭐ Mauvais',v:3}] },
+  ];
+  charts.forEach(({id,data}) => {
+    const el = document.getElementById(id);
+    el.innerHTML = data.map((d,i) => `
+      <div class="bar-row">
+        <div class="bar-label">${d.l}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${d.v}%;background:${colors[i%colors.length]}">${d.v > 12 ? d.v+'%' : ''}</div>
+        </div>
+        <div class="bar-pct">${d.v}%</div>
+      </div>
+    `).join('');
+    setTimeout(() => el.querySelectorAll('.bar-fill').forEach(b => b.style.transition = 'width 0.8s cubic-bezier(.4,0,.2,1)'), 50);
+  });
+}
+
+// ══ Share / Toast ══
+function openShare() { document.getElementById('share-modal').style.display='flex'; }
+function closeShare() { document.getElementById('share-modal').style.display='none'; }
+function copyLink() {
+  navigator.clipboard?.writeText(document.getElementById('share-link').value).catch(()=>{});
+  showToast('📋 Lien copié dans le presse-papier !');
+  closeShare();
+}
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ══ Init ══
+renderDashboard();
+// Pre-populate with sample questions
+[
+  { type:'single', text:'Comment avez-vous découvert notre service ?', options:['Réseaux sociaux','Bouche à oreille','Publicité en ligne','Autre'] },
+  { type:'scale', text:'Votre satisfaction globale ?' },
+  { type:'text', text:'Vos suggestions pour améliorer notre service ?' },
+].forEach(q => { questions.push({...q, id:Date.now()+Math.random(), required:true}); });
+renderBuilder();
+</script>
+</body>
+</html>
